@@ -1,0 +1,43 @@
+{
+  "author": "MuseHands",
+  "build": {
+    "appId": "com.musehands.wizard",
+    "files": [
+      "src/**",
+      "assets/**",
+      "package.json"
+    ],
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "oneClick": false
+    },
+    "productName": "MuseHands Setup",
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        "zip",
+        "nsis"
+      ]
+    },
+    "npmRebuild": false
+  },
+  "dependencies": {
+    "ssh2": "^1.16.0"
+  },
+  "description": "Guided Windows setup wizard: give your Muse hands on a home Linux box (Raspberry Pi or thin client) over Tailscale + SSH.",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "MIT",
+  "main": "src/main.js",
+  "name": "musehands-wizard",
+  "scripts": {
+    "dist:win": "electron-builder --win zip nsis --x64",
+    "dist:win:zip": "electron-builder --win zip --x64",
+    "start": "electron .",
+    "test": "node --check src/main.js && node --check src/preload.js && node --check src/lib.js && node --check src/renderer.js && node test/lib.test.js"
+  },
+  "version": "0.1.0"
+}
