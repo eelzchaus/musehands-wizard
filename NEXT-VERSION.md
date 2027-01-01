@@ -1,6 +1,6 @@
 # MuseHands Wizard — Stack
 
-Current shipped: **v0.1.1** (GitHub release, private repo eelzchaus/musehands-wizard)
+Current shipped: **v0.2.0** (GitHub release, PUBLIC repo eelzchaus/musehands-wizard) — updater code + portable zip shipped; NSIS installer/latest.yml staged pending Actions workflow activation (see #1).
 
 Stack items are tracked as GitHub Issues labeled `stack`; this file mirrors them.
 Ship only on Eli's explicit confirmation; on ship, close the issues with a version note and clear this stack.
