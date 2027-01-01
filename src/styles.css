@@ -61,3 +61,10 @@ a.link { color:#0b8575; font-weight:600; cursor:pointer; text-decoration:underli
 .welcome-checks li { padding-top:3px; padding-bottom:3px; }
 .welcome-checks li::before { top:2px; }
 .welcome-callout { max-width:640px; padding:10px 14px; font-size:13.5px; }
+
+#updater { margin-top:14px; border-top:1px solid #24384f; padding-top:10px; }
+#appver { color:#7d95ab; font-size:12px; }
+#updstatus { color:#9fb4c4; font-size:12px; min-height:16px; margin:3px 0 7px; }
+#updbtn { background:#1c2f45; color:#dbe7ef; border:1px solid #47617a; padding:7px 12px; font-size:12.5px; border-radius:8px; }
+#updbtn:hover { background:#24384f; }
+#updbtn:disabled { opacity:.5; cursor:default; }

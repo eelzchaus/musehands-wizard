@@ -74,3 +74,15 @@ No build step for the UI; `src/lib.js` holds the testable logic
   manual address field.
 - Muse still needs the private key + tailnet access handed over in chat —
   the wizard prepares both, it can't inject them into Muse for you.
+
+## Updates
+
+Installed (NSIS) builds check GitHub Releases on launch and from the
+**Check for updates** button in the sidebar; when a new version is
+downloaded, **Restart & update** installs it. Portable zip builds cannot
+self-update — install the NSIS build once to get in-app updates.
+
+Releases are built by GitHub Actions (`windows-latest`,
+`.github/workflows/build-windows.yml`) on `v*` tags, publishing the NSIS
+installer, `latest.yml`, blockmap, and portable zip. The installer is
+unsigned, so Windows SmartScreen will warn (More info → Run anyway).
