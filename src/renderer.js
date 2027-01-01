@@ -83,14 +83,16 @@ function setStatus(id, msg, cls = '') {
 function screenWelcome() {
   return `
     <h1>Give your Muse Hands</h1>
-    <p class="sub">A little Linux box at home, reached privately over Tailscale. Muse gets hands in your network — you prompt, it builds.</p>
-    <img class="hero" src="../assets/muse-surfing-pi.png" alt="">
-    <ul class="checks">
+    <p class="sub welcome-sub">A little Linux box at home, reached privately over Tailscale. Muse gets hands in your network — you prompt, it builds.</p>
+    <figure class="setupfig">
+      <img class="setup-diagram" src="../assets/setup-diagram.png" alt="The basic setup: you prompt Muse in the cloud, Muse SSHes over Tailscale to a Linux box in your home, which reaches your home devices. No port forwarding.">
+    </figure>
+    <ul class="checks welcome-checks">
       <li>~20 minutes, mostly waiting</li>
       <li>A Pi or used thin client (~$60–140)</li>
       <li>No port forwarding</li>
     </ul>
-    <div class="callout">You'll approve each step. Nothing installs on your box without you clicking it, and your password stays in this app's memory only — never saved, never sent anywhere except your own box.</div>
+    <div class="callout welcome-callout">You'll approve each step. Nothing installs on your box without you clicking it, and your password stays in this app's memory only — never saved, never sent anywhere except your own box.</div>
     ${nav({ back: false, nextLabel: "Let's go ›" })}`;
 }
 
