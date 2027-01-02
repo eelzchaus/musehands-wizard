@@ -27,6 +27,15 @@ You approve each step; nothing installs on the box without a click.
 Passwords and keys live in app memory only — never written to disk by the
 app except the private key file you explicitly save.
 
+## Download (Windows, portable — no install)
+
+Grab the portable zip from
+[Releases](https://github.com/eelzchaus/musehands-wizard/releases/latest),
+unzip it anywhere, and run `MuseHands Setup.exe`. No installer, nothing
+written to Program Files or the registry; delete the folder to remove it.
+The exe is unsigned, so Windows SmartScreen will warn on first run
+(More info → Run anyway).
+
 ## Run it (dev)
 
 Requires Node 20+.
@@ -38,22 +47,15 @@ npm start
 
 ## Build the Windows app
 
-On Windows:
-
 ```powershell
 npm install
 npm run dist:win
 ```
 
-Produces `dist/` with an NSIS installer and a portable zip.
-
-From Linux, `npm run dist:win:zip` cross-builds the portable zip
-(`signAndEditExecutable` is off, so no Wine needed; the exe is unsigned —
-Windows SmartScreen will warn on first run). The NSIS installer needs
-Windows or Wine; use the GitHub Actions workflow in
-`docs/github-actions-build-windows.yml` (copy it to
-`.github/workflows/build-windows.yml` to enable — see the note in that file)
-to build both on a `windows-latest` runner.
+Produces `dist/` with a portable zip only — no installer. Cross-building
+the zip from Linux works too (`signAndEditExecutable` is off, so no Wine
+needed). Releases are built by GitHub Actions (`windows-latest`,
+`.github/workflows/build-windows.yml`) on `v*` tags.
 
 ## Stack
 
@@ -77,12 +79,7 @@ No build step for the UI; `src/lib.js` holds the testable logic
 
 ## Updates
 
-Installed (NSIS) builds check GitHub Releases on launch and from the
-**Check for updates** button in the sidebar; when a new version is
-downloaded, **Restart & update** installs it. Portable zip builds cannot
-self-update — install the NSIS build once to get in-app updates.
-
-Releases are built by GitHub Actions (`windows-latest`,
-`.github/workflows/build-windows.yml`) on `v*` tags, publishing the NSIS
-installer, `latest.yml`, blockmap, and portable zip. The installer is
-unsigned, so Windows SmartScreen will warn (More info → Run anyway).
+Portable builds can't self-install, so the sidebar **Check for updates**
+button checks GitHub Releases; if a newer version exists,
+**Download new zip** opens the zip download — unzip it, run the new exe,
+delete the old folder.

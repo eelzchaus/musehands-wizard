@@ -11,7 +11,6 @@ contextBridge.exposeInMainWorld('wizard', {
   appVersion: () => ipcRenderer.invoke('app-version'),
   checkUpdate: () => ipcRenderer.invoke('check-update'),
   downloadUpdate: () => ipcRenderer.invoke('download-update'),
-  installUpdate: () => ipcRenderer.invoke('install-update'),
   onUpdateStatus: (cb) => ipcRenderer.on('update-status', (_e, d) => cb(d)),
   saveTextFile: (defaultName, content) => ipcRenderer.invoke('save-text-file', { defaultName, content }),
 });

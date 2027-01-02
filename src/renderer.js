@@ -405,15 +405,13 @@ render();
   window.wizard.onUpdateStatus(({ status, newVersion, percent, error }) => {
     if (status === 'checking') { st.textContent = 'Checking…'; btn.disabled = true; }
     else if (status === 'current') { st.textContent = 'Up to date'; btn.disabled = false; mode = 'check'; btn.textContent = 'Check for updates'; }
-    else if (status === 'available') { st.textContent = 'Update v' + newVersion + ' available'; btn.disabled = false; mode = 'download'; btn.textContent = 'Download update'; }
-    else if (status === 'downloading') { st.textContent = 'Downloading… ' + (percent || 0) + '%'; btn.disabled = true; }
-    else if (status === 'downloaded') { st.textContent = 'v' + newVersion + ' ready'; btn.disabled = false; mode = 'install'; btn.textContent = 'Restart & update'; }
+    else if (status === 'available') { st.textContent = 'Update v' + newVersion + ' available'; btn.disabled = false; mode = 'download'; btn.textContent = 'Download new zip'; }
+    else if (status === 'download-opened') { st.textContent = 'Unzip the new version and run it'; btn.disabled = false; mode = 'check'; btn.textContent = 'Check for updates'; }
     else if (status === 'error') { st.textContent = 'Update check failed'; btn.disabled = false; mode = 'check'; btn.textContent = 'Check for updates'; }
   });
   btn.onclick = async () => {
     btn.disabled = true;
-    const fn = mode === 'download' ? window.wizard.downloadUpdate
-      : mode === 'install' ? window.wizard.installUpdate : window.wizard.checkUpdate;
+    const fn = mode === 'download' ? window.wizard.downloadUpdate : window.wizard.checkUpdate;
     const r = await fn().catch((e) => ({ ok: false, error: String(e) }));
     if (r && !r.ok) { st.textContent = r.error || 'Update failed'; btn.disabled = false; }
   };

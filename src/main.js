@@ -3,8 +3,6 @@ const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const lib = require('./lib');
-let autoUpdater = null;
-try { ({ autoUpdater } = require('electron-updater')); } catch (_) {}
 
 let win = null;
 
@@ -38,18 +36,32 @@ function createWindow() {
 function sendUpdate(status, extra = {}) {
   if (win && !win.isDestroyed()) win.webContents.send('update-status', { status, version: app.getVersion(), ...extra });
 }
-function setupUpdater() {
-  if (!autoUpdater) return;
-  autoUpdater.autoDownload = false;
-  autoUpdater.on('checking-for-update', () => sendUpdate('checking'));
-  autoUpdater.on('update-available', (info) => sendUpdate('available', { newVersion: info.version }));
-  autoUpdater.on('update-not-available', () => sendUpdate('current'));
-  autoUpdater.on('download-progress', (pr) => sendUpdate('downloading', { percent: Math.round(pr.percent) }));
-  autoUpdater.on('update-downloaded', (info) => sendUpdate('downloaded', { newVersion: info.version }));
-  autoUpdater.on('error', (err) => sendUpdate('error', { error: String(err && err.message ? err.message : err) }));
-  if (app.isPackaged) setTimeout(() => autoUpdater.checkForUpdates().catch(() => {}), 3000);
+const RELEASES_API = 'https://api.github.com/repos/eelzchaus/musehands-wizard/releases/latest';
+function cmpVer(a, b) {
+  const pa = String(a).replace(/^v/, '').split('.').map(Number);
+  const pb = String(b).replace(/^v/, '').split('.').map(Number);
+  for (let i = 0; i < 3; i++) { if ((pa[i]||0) !== (pb[i]||0)) return (pa[i]||0) - (pb[i]||0); }
+  return 0;
 }
-app.whenReady().then(() => { createWindow(); setupUpdater(); });
+let pendingZipUrl = null;
+async function checkForUpdate() {
+  sendUpdate('checking');
+  try {
+    const r = await fetch(RELEASES_API, { headers: { 'User-Agent': 'MuseHands-Setup', Accept: 'application/vnd.github+json' } });
+    if (!r.ok) throw new Error('GitHub ' + r.status);
+    const rel = await r.json();
+    const zip = (rel.assets || []).find((a) => /-win\.zip$/i.test(a.name));
+    if (cmpVer(rel.tag_name, app.getVersion()) > 0 && zip) {
+      pendingZipUrl = zip.browser_download_url;
+      sendUpdate('available', { newVersion: String(rel.tag_name).replace(/^v/, '') });
+    } else sendUpdate('current');
+    return { ok: true };
+  } catch (err) {
+    sendUpdate('error', { error: String(err && err.message ? err.message : err) });
+    return { ok: false, error: 'Update check failed' };
+  }
+}
+app.whenReady().then(() => { createWindow(); if (app.isPackaged) setTimeout(() => checkForUpdate(), 3000); });
 app.on('window-all-closed', () => app.quit());
 app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 
@@ -99,19 +111,12 @@ ipcMain.handle('save-text-file', async (_e, { defaultName, content }) => {
 });
 
 ipcMain.handle('app-version', async () => ({ version: app.getVersion(), packaged: app.isPackaged }));
-ipcMain.handle('check-update', async () => {
-  if (!autoUpdater) return { ok: false, error: 'Updater unavailable' };
-  if (!app.isPackaged) return { ok: false, error: 'Updates work in the installed app' };
-  try { await autoUpdater.checkForUpdates(); return { ok: true }; }
-  catch (err) { return { ok: false, error: String(err && err.message ? err.message : err) }; }
-});
+ipcMain.handle('check-update', async () => checkForUpdate());
 ipcMain.handle('download-update', async () => {
-  if (!autoUpdater) return { ok: false, error: 'Updater unavailable' };
-  try { await autoUpdater.downloadUpdate(); return { ok: true }; }
-  catch (err) { return { ok: false, error: String(err && err.message ? err.message : err) }; }
-});
-ipcMain.handle('install-update', async () => {
-  if (!autoUpdater) return { ok: false, error: 'Updater unavailable' };
-  setImmediate(() => autoUpdater.quitAndInstall(false, true));
+  // Portable zip: no installer / self-update. Open the new zip download;
+  // user unzips it and runs the new exe, deletes the old folder.
+  if (!pendingZipUrl) return { ok: false, error: 'Check for updates first' };
+  await shell.openExternal(pendingZipUrl);
+  sendUpdate('download-opened');
   return { ok: true };
 });
